@@ -1,0 +1,17 @@
+{
+    "name": "pluck/carerix-sync",
+    "description": "Syncs data from Carerix to WordPress.",
+    "autoload": {
+        "psr-4": {
+            "Pluck\\CarerixSync\\": "src/"
+        }
+    },
+    "authors": [
+        {
+            "name": "Pluck"
+        }
+    ],
+    "require": {
+        "guzzlehttp/guzzle": "^7.10"
+    }
+}
