@@ -21,11 +21,7 @@ Carerix Sync is a lightweight WordPress plugin that connects to the Carerix Grap
 
 1. Upload the plugin files to `/wp-content/plugins/carerix-sync/`
 2. Activate the plugin through the 'Plugins' menu in WordPress
-3. Install dependencies:
-   ```bash
-   composer install
-   ```
-4. Go to **Carerix > Settings** to configure your API credentials
+3. Go to **Carerix > Settings** to configure your API credentials
 
 ## Configuration
 
