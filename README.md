@@ -1,4 +1,4 @@
-# Carerix Sync
+# 🔄 Carerix Sync
 
 A WordPress plugin to sync vacancies from Carerix ATS to WordPress posts.
 
@@ -6,48 +6,52 @@ A WordPress plugin to sync vacancies from Carerix ATS to WordPress posts.
 
 Carerix Sync is a lightweight WordPress plugin that connects to the Carerix GraphQL API to fetch job vacancies and automatically create WordPress posts. The plugin provides an easy-to-use interface for syncing vacancies with preview and confirmation before creating posts.
 
-## Features
+## ✨ Features
 
-- **OAuth 2.0 Authentication**: Secure connection to Carerix API using client credentials flow
-- **GraphQL Integration**: Fetches vacancies using Carerix GraphQL API
-- **Preview Before Sync**: Review fetched vacancies before creating WordPress posts
-- **Duplicate Prevention**: Automatically skips vacancies that have already been synced
-- **Custom Post Type**: Creates a dedicated "Vacancy" post type for synced jobs
-- **Rich Metadata**: Stores all Carerix data as custom fields for easy access
-- **Debug Panel**: View raw API responses to troubleshoot and discover available fields
-- **Schema Introspection**: Discover available GraphQL fields directly from the API
+- 🔐 **OAuth 2.0 Authentication**: Secure connection to Carerix API using client credentials flow
+- 🔍 **GraphQL Integration**: Fetches vacancies using Carerix GraphQL API with server-side filtering
+- ✅ **Active Vacancies Only**: Automatically filters to only sync active vacancies (publicationEnd in the future)
+- 🌐 **REST API Endpoints**: Uses WordPress REST API for better debugging and network visibility
+- 👀 **Preview Before Sync**: Review fetched vacancies before creating WordPress posts
+- ⚡ **Batch Processing**: Creates posts in batches to prevent CPU overload
+- 🚫 **Duplicate Prevention**: Automatically skips vacancies that have already been synced
+- 📝 **Custom Post Type**: Creates a dedicated "Vacancy" post type for synced jobs
+- 📊 **Rich Metadata**: Stores all Carerix data as custom fields for easy access
+- 🐛 **Debug Panel**: View raw API responses to troubleshoot and discover available fields
 
-## Installation
+## 📦 Installation
 
-1. Upload the plugin files to `/wp-content/plugins/carerix-sync/`
-2. Activate the plugin through the 'Plugins' menu in WordPress
-3. Go to **Carerix > Settings** to configure your API credentials
+1. 📤 Upload the plugin files to `/wp-content/plugins/carerix-sync/`
+2. ✅ Activate the plugin through the 'Plugins' menu in WordPress
+3. ⚙️ Go to **Carerix > Settings** to configure your API credentials
 
-## Configuration
+> **Note**: The plugin includes all dependencies (vendor directory), so no Composer installation is required.
 
-### Setting up Carerix API Access
+## ⚙️ Configuration
 
-1. Log in to your Carerix application as an administrator
-2. Navigate to **Maintenance > Identity Access > Clients**
-3. Click **New** and create a **Confidential Client**
-4. Configure the client:
+### 🔑 Setting up Carerix API Access
+
+1. 🔐 Log in to your Carerix application as an administrator
+2. 📍 Navigate to **Maintenance > Identity Access > Clients**
+3. ➕ Click **New** and create a **Confidential Client**
+4. ⚙️ Configure the client:
    - **Name**: Give it a descriptive name (e.g., "WordPress Sync")
    - **Code**: Use format `urn:{vendor}/{unique name}`
    - **Default Scopes**: Set to `urn:cx/cx5Wrapper:data:manage`
    - **Active**: Set to YES
-5. Click **OpenID Configuration** to get the token endpoint URL
-6. Note your **Client ID** and **Client Secret**
+5. 🔗 Click **OpenID Configuration** to get the token endpoint URL
+6. 📝 Note your **Client ID** and **Client Secret**
 
-### Plugin Settings
+### 🔧 Plugin Settings
 
-1. Go to **Carerix > Settings** in WordPress admin
-2. Enter your Carerix API credentials:
+1. 🎯 Go to **Carerix > Settings** in WordPress admin
+2. ✏️ Enter your Carerix API credentials:
    - **Token URL**: The token endpoint from OpenID Configuration
    - **Client ID**: Your client ID
    - **Client Secret**: Your client secret
    - **Scope**: `urn:cx/cx5Wrapper:data:manage` (default)
-3. Click **Test Connection** to verify your credentials
-4. Click **Save Changes**
+3. 🧪 Click **Test Connection** to verify your credentials
+4. 💾 Click **Save Changes**
 
 ## Usage
 
@@ -66,27 +70,34 @@ Carerix Sync is a lightweight WordPress plugin that connects to the Carerix Grap
 - Edit individual vacancies to review and publish
 - All Carerix metadata is stored as custom fields and visible in the post editor
 
-### Discovering Available Fields
+### How Active Vacancies Are Filtered
 
-1. Click **Discover Available Fields** on the main Carerix page
-2. The tool will query the GraphQL schema and show available fields
-3. Description-related fields are highlighted automatically
-4. Use the debug panel to see the full schema
+The plugin automatically filters vacancies to only sync active ones:
 
-## Requirements
+- **Publication Start**: Must be in the past or today
+- **Publication End**: Must be in the future (or null/empty)
 
-- WordPress 5.0 or higher
-- PHP 7.4 or higher
-- Composer (for dependency management)
-- Valid Carerix API credentials
+This ensures you only sync vacancies that are currently active, even if your Carerix system has thousands of historical vacancies.
 
-## Dependencies
+### Batch Processing
+
+When creating posts, the plugin processes them in batches of 50 to prevent CPU overload. This is especially important when syncing large numbers of vacancies (e.g., 900+). The plugin will show progress and batch information in the success message.
+
+## 📋 Requirements
+
+- ✅ WordPress 5.0 or higher
+- ✅ PHP 7.4 or higher
+- ✅ Valid Carerix API credentials
+
+## 📦 Dependencies
 
 - **Guzzle HTTP Client** (^7.10): For making HTTP requests to Carerix API
+  - ✅ Included in the plugin (vendor directory)
+  - ✅ No separate installation required
 
-## Development
+## 💻 Development
 
-### Project Structure
+### 📁 Project Structure
 
 ```
 carerix-sync/
@@ -97,14 +108,13 @@ carerix-sync/
 │       └── carerix.svg       # Plugin icon
 ├── src/
 │   ├── Admin/
-│   │   ├── Admin.php         # Main admin class
+│   │   ├── Admin.php         # Main admin class (REST API routes)
 │   │   ├── PostType.php      # Custom post type registration
 │   │   └── Settings.php      # Settings page
 │   ├── Api/
 │   │   └── Client.php        # GraphQL API client
 │   └── Sync/
-│       ├── IntrospectionService.php  # Schema introspection
-│       └── SyncService.php   # Vacancy sync logic
+│       └── SyncService.php   # Vacancy sync logic with filtering
 ├── templates/
 │   ├── admin-page.php        # Main admin page template
 │   ├── settings-page.php     # Settings page template
@@ -116,23 +126,27 @@ carerix-sync/
 └── README.md                 # This file
 ```
 
-### Building
+### 🔨 Building
+
+The plugin includes all dependencies in the `vendor/` directory. If you need to update dependencies:
 
 ```bash
-# Install dependencies
-composer install
-
-# Update dependencies
+# Update dependencies (optional, only if you modify composer.json)
 composer update
+
+# Install dependencies (optional, only if vendor/ is missing)
+composer install
 ```
 
-## Support
+> **Note**: For end users, no Composer installation is needed as all dependencies are included.
 
-- **Developer**: Bas van de Kamer
-- **Email**: bas@alterio.nl
-- **GitHub**: https://github.com/basduchambre/carerix-sync
+## 💬 Support
 
-## License
+- 👤 **Developer**: Bas van de Kamer
+- 📧 **Email**: bas@alterio.nl
+- 🐙 **GitHub**: https://github.com/basduchambre/carerix-sync
+
+## 📄 License
 
 This plugin is free software: you can redistribute it and/or modify
 it under the terms of the GNU General Public License as published by
@@ -144,15 +158,20 @@ but WITHOUT ANY WARRANTY; without even the implied warranty of
 MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
 GNU General Public License for more details.
 
-## Changelog
+## 📝 Changelog
 
-### 1.0.0
+### 🎉 1.0.0
 
-- Initial release
-- OAuth 2.0 authentication
-- GraphQL API integration
-- Vacancy syncing with preview
-- Custom post type for vacancies
-- Metadata storage
-- Debug panel
-- Schema introspection tool
+- 🎊 Initial release
+- 🔐 OAuth 2.0 authentication with fallback support
+- 🔍 GraphQL API integration with server-side filtering
+- ✅ Active vacancies filtering (publicationEnd in the future)
+- 🌐 REST API endpoints for better debugging
+- 🔄 Vacancy syncing with preview and confirmation
+- ⚡ Batch processing for post creation (prevents CPU overload)
+- 📝 Custom post type for vacancies
+- 📊 Rich metadata storage with custom fields
+- 🐛 Debug panel for API response inspection
+- 📄 Pagination support with maximum page size (100 items)
+- 🚫 Duplicate prevention using publication ID
+- 📦 All dependencies included (no Composer required for installation)
