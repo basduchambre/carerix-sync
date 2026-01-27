@@ -6,6 +6,7 @@ class PostType {
     public function __construct() {
         add_action('init', [$this, 'register_post_type']);
         add_action('add_meta_boxes', [$this, 'add_meta_boxes']);
+        add_action('save_post', [$this, 'save_vacancy_content']);
         add_filter('use_block_editor_for_post_type', [$this, 'disable_gutenberg'], 10, 2);
     }
 
@@ -44,7 +45,7 @@ class PostType {
             'label'                 => __('Vacancy', 'carerix-sync'),
             'description'           => __('Vacancies synced from Carerix', 'carerix-sync'),
             'labels'                => $labels,
-            'supports'              => ['title', 'editor', 'custom-fields'],
+            'supports'              => ['title', 'custom-fields'],
             'hierarchical'          => false,
             'public'                => true,
             'show_ui'               => true,
@@ -96,6 +97,15 @@ class PostType {
             'vacancy',
             'side',
             'default'
+        );
+
+        add_meta_box(
+            'carerix_vacancy_content',
+            __('Vacancy Content', 'carerix-sync'),
+            [$this, 'render_vacancy_content_meta_box'],
+            'vacancy',
+            'normal',
+            'high'
         );
     }
 
@@ -177,6 +187,100 @@ class PostType {
             }
         }
         echo '</table>';
+    }
+
+    public function render_vacancy_content_meta_box($post): void {
+        wp_nonce_field('carerix_sync_vacancy_content', 'carerix_sync_vacancy_content_nonce');
+        
+        // Get current values
+        $requirements = get_post_meta($post->ID, '_carerix_requirements', true);
+        $intro_information = get_post_meta($post->ID, '_carerix_intro_information', true);
+        $offer_information = get_post_meta($post->ID, '_carerix_offer_information', true);
+        $company_information = get_post_meta($post->ID, '_carerix_company_information', true);
+
+        // Settings for wp_editor
+        $editor_settings = [
+            'textarea_name' => '',
+            'textarea_rows' => 10,
+            'media_buttons' => true,
+            'teeny' => false,
+            'tinymce' => true,
+            'quicktags' => true,
+        ];
+
+        echo '<div class="carerix-vacancy-content-editors">';
+        
+        // Requirements editor
+        echo '<div class="carerix-editor-field" style="margin-bottom: 20px;">';
+        echo '<label for="carerix_requirements" style="display: block; font-weight: 600; margin-bottom: 5px;">' . esc_html__('Requirements', 'carerix-sync') . '</label>';
+        $editor_settings['textarea_name'] = '_carerix_requirements';
+        wp_editor($requirements, 'carerix_requirements', $editor_settings);
+        echo '</div>';
+
+        // Intro Information editor
+        echo '<div class="carerix-editor-field" style="margin-bottom: 20px;">';
+        echo '<label for="carerix_intro_information" style="display: block; font-weight: 600; margin-bottom: 5px;">' . esc_html__('Intro Information', 'carerix-sync') . '</label>';
+        $editor_settings['textarea_name'] = '_carerix_intro_information';
+        wp_editor($intro_information, 'carerix_intro_information', $editor_settings);
+        echo '</div>';
+
+        // Offer Information editor
+        echo '<div class="carerix-editor-field" style="margin-bottom: 20px;">';
+        echo '<label for="carerix_offer_information" style="display: block; font-weight: 600; margin-bottom: 5px;">' . esc_html__('Offer Information', 'carerix-sync') . '</label>';
+        $editor_settings['textarea_name'] = '_carerix_offer_information';
+        wp_editor($offer_information, 'carerix_offer_information', $editor_settings);
+        echo '</div>';
+
+        // Company Information editor
+        echo '<div class="carerix-editor-field" style="margin-bottom: 20px;">';
+        echo '<label for="carerix_company_information" style="display: block; font-weight: 600; margin-bottom: 5px;">' . esc_html__('Company Information', 'carerix-sync') . '</label>';
+        $editor_settings['textarea_name'] = '_carerix_company_information';
+        wp_editor($company_information, 'carerix_company_information', $editor_settings);
+        echo '</div>';
+
+        echo '</div>';
+    }
+
+    public function save_vacancy_content(int $post_id): void {
+        // Check if this is an autosave
+        if (defined('DOING_AUTOSAVE') && DOING_AUTOSAVE) {
+            return;
+        }
+
+        // Check post type
+        if (get_post_type($post_id) !== 'vacancy') {
+            return;
+        }
+
+        // Check nonce
+        if (!isset($_POST['carerix_sync_vacancy_content_nonce']) || 
+            !wp_verify_nonce($_POST['carerix_sync_vacancy_content_nonce'], 'carerix_sync_vacancy_content')) {
+            return;
+        }
+
+        // Check user permissions
+        if (!current_user_can('edit_post', $post_id)) {
+            return;
+        }
+
+        // Save the editor fields
+        $fields = [
+            '_carerix_requirements',
+            '_carerix_intro_information',
+            '_carerix_offer_information',
+            '_carerix_company_information',
+        ];
+
+        foreach ($fields as $field) {
+            if (isset($_POST[$field])) {
+                // Sanitize the content (wp_kses_post allows safe HTML)
+                $content = wp_kses_post($_POST[$field]);
+                update_post_meta($post_id, $field, $content);
+            } else {
+                // If field is not set, clear it
+                delete_post_meta($post_id, $field);
+            }
+        }
     }
 
     public function disable_gutenberg(bool $use_block_editor, string $post_type): bool {

@@ -423,24 +423,10 @@ GRAPHQL;
                         : sprintf(__('Vacancy #%s', 'carerix-sync'), $vacancy['publicationID'] ?? 'Unknown');
                 }
 
-                // Get description from toVacancy - prioritize vacancyInformation (most likely to contain HTML job description)
-                $post_content = '';
-                if (isset($vacancy['toVacancy']['vacancyInformation']) && !empty($vacancy['toVacancy']['vacancyInformation'])) {
-                    $post_content = $vacancy['toVacancy']['vacancyInformation'];
-                } elseif (isset($vacancy['toVacancy']['additionalInformation']) && !empty($vacancy['toVacancy']['additionalInformation'])) {
-                    $post_content = $vacancy['toVacancy']['additionalInformation'];
-                } elseif (isset($vacancy['toVacancy']['introInformation']) && !empty($vacancy['toVacancy']['introInformation'])) {
-                    $post_content = $vacancy['toVacancy']['introInformation'];
-                } elseif (isset($vacancy['toVacancy']['offerInformation']) && !empty($vacancy['toVacancy']['offerInformation'])) {
-                    $post_content = $vacancy['toVacancy']['offerInformation'];
-                } elseif (isset($vacancy['toVacancy']['notes']) && !empty($vacancy['toVacancy']['notes'])) {
-                    $post_content = $vacancy['toVacancy']['notes'];
-                }
-
                 // Create the post
                 $post_data = [
                     'post_title' => $post_title,
-                    'post_content' => $post_content,
+                    'post_content' => '', // Empty content - we use separate editor fields instead
                     'post_type' => 'vacancy',
                     'post_status' => 'draft', // Create as draft initially
                 ];
